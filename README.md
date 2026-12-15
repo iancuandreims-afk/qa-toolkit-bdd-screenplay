@@ -82,13 +82,13 @@ The library is published on [JitPack](https://jitpack.io/#iancuandreims-afk/qa-t
 </repositories>
 ```
 
-Then add the dependency, using the release version you need (for example `1.0.5`):
+Then add the dependency, using the release version you need (for example `1.0.6`):
 
 ```xml
 <dependency>
     <groupId>com.github.iancuandreims-afk</groupId>
     <artifactId>qa-toolkit-bdd-screenplay</artifactId>
-    <version>1.0.5</version>
+    <version>1.0.6</version>
 </dependency>
 ```
 
