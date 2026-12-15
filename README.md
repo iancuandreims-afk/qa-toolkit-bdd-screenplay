@@ -1,5 +1,7 @@
 # QA Toolkit BDD Screenplay
 
+[![JitPack](https://jitpack.io/v/iancuandreims-afk/qa-toolkit-bdd-screenplay.svg)](https://jitpack.io/#iancuandreims-afk/qa-toolkit-bdd-screenplay)
+
 A Java 21 test automation demo using Selenium WebDriver, JUnit 5, and the [Screenplay pattern](https://serenity-js.org/handbook/design/screenplay-pattern/). Tests read like scenarios: an *actor* performs *tasks* and *interactions*, and checks the outcome with *questions*.
 
 ## Screenplay concepts
