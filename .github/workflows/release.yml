@@ -48,7 +48,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          MAX_ATTEMPTS=6
+          MAX_ATTEMPTS=10
           API_BUILD="https://jitpack.io/api/builds/com.github.iancuandreims-afk.qa-toolkit-bdd-screenplay/${VERSION}"
           API_VERSIONS="https://jitpack.io/api/versions/com.github.iancuandreims-afk/qa-toolkit-bdd-screenplay"
           LOG_URL="https://jitpack.io/com/github/iancuandreims-afk/qa-toolkit-bdd-screenplay/${VERSION}/build.log"
