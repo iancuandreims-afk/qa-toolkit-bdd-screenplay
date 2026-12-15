@@ -62,6 +62,13 @@ mvn -Dtest=LocalStaticServerTest test
 
 Test reports are written to `target/surefire-reports`.
 
+## Release flow
+
+1. Push changes to `develop`. The `CI` workflow runs `mvn -B verify`.
+2. Open a pull request from `develop` into `master`. The `Build and test` check must pass before merging.
+3. Merging to `master` triggers the `Release` workflow. It reads the version from `pom.xml`, creates the `v<version>` tag, and publishes a GitHub Release. If the tag already exists, it skips.
+4. JitPack builds the library from the tag, so bump `<version>` in `pom.xml` before merging a release.
+
 ## Writing a new test
 
 Extend `AbstractBaseScreenplayTest` so the actor (`theUser`), the browser, and the local server are set up for you. Then compose the scenario with Given/When/Then:
