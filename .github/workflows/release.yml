@@ -48,23 +48,23 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          TAG="v${VERSION}"
-          API_BUILD="https://jitpack.io/api/builds/com.github.iancuandreims-afk.qa-toolkit-bdd-screenplay/${TAG}"
+          MAX_ATTEMPTS=6
+          API_BUILD="https://jitpack.io/api/builds/com.github.iancuandreims-afk.qa-toolkit-bdd-screenplay/${VERSION}"
           API_VERSIONS="https://jitpack.io/api/versions/com.github.iancuandreims-afk/qa-toolkit-bdd-screenplay"
           LOG_URL="https://jitpack.io/com/github/iancuandreims-afk/qa-toolkit-bdd-screenplay/${VERSION}/build.log"
           curl -fsS "${API_BUILD}" >/dev/null
-          for i in $(seq 1 30); do
-            STATUS=$(curl -fsS "${API_VERSIONS}" | jq -r --arg v "${TAG}" '.["com.github.iancuandreims-afk"]["qa-toolkit-bdd-screenplay"][$v].status // "unknown"')
-            echo "JitPack ${TAG} status: ${STATUS} (attempt ${i}/30)"
+          for i in $(seq 1 ${MAX_ATTEMPTS}); do
+            STATUS=$(curl -fsS "${API_VERSIONS}" | jq -r --arg v "${VERSION}" '[.. | objects | select(has($v)) | .[$v].status] | first // "unknown"')
+            echo "JitPack ${VERSION} status: ${STATUS} (attempt ${i}/${MAX_ATTEMPTS})"
             if [ "$STATUS" = "ok" ]; then
-              echo "JitPack build for ${TAG} succeeded: ${LOG_URL}"
+              echo "JitPack build for ${VERSION} succeeded: ${LOG_URL}"
               exit 0
             fi
             if [ "$STATUS" = "Error" ]; then
-              echo "::error::JitPack build failed for ${TAG}: ${LOG_URL}"
+              echo "::error::JitPack build failed for ${VERSION}: ${LOG_URL}"
               exit 1
             fi
             sleep 60
           done
-          echo "::error::JitPack build for ${TAG} did not finish within 30 minutes: ${LOG_URL}"
+          echo "::error::JitPack build for ${VERSION} did not finish within $((MAX_ATTEMPTS - 1)) minutes: ${LOG_URL}"
           exit 1
