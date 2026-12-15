@@ -44,23 +44,27 @@ jobs:
           git push origin "${TAG}"
           gh release create "${TAG}" --title "${TAG}" --generate-notes
 
-# JitPack trigger disabled for manual testing; re-enable once the trigger request is confirmed.
-#      - name: Trigger JitPack build and wait for result
-#        env:
-#          VERSION: ${{ steps.version.outputs.version }}
-#        run: |
-#          BASE="https://jitpack.io/com/github/iancuandreims-afk/qa-toolkit-bdd-screenplay/${VERSION}"
-#          for i in $(seq 1 30); do
-#            LOG=$(curl -sS "${BASE}/build.log" || true)
-#            if echo "$LOG" | grep -q "BUILD SUCCESS"; then
-#              echo "JitPack build for ${VERSION} succeeded"
-#              exit 0
-#            fi
-#            if echo "$LOG" | grep -q "BUILD FAILED"; then
-#              echo "::warning::JitPack build failed for ${VERSION}"
-#              exit 0
-#            fi
-#            echo "JitPack build for ${VERSION} still running (attempt ${i}/30)"
-#            sleep 60
-#          done
-#          echo "::warning::JitPack build for ${VERSION} did not finish within 30 minutes"
+      - name: Trigger JitPack build and wait for result
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          TAG="v${VERSION}"
+          API_BUILD="https://jitpack.io/api/builds/com.github.iancuandreims-afk.qa-toolkit-bdd-screenplay/${TAG}"
+          API_VERSIONS="https://jitpack.io/api/versions/com.github.iancuandreims-afk/qa-toolkit-bdd-screenplay"
+          LOG_URL="https://jitpack.io/com/github/iancuandreims-afk/qa-toolkit-bdd-screenplay/${VERSION}/build.log"
+          curl -fsS "${API_BUILD}" >/dev/null
+          for i in $(seq 1 30); do
+            STATUS=$(curl -fsS "${API_VERSIONS}" | jq -r --arg v "${TAG}" '.["com.github.iancuandreims-afk"]["qa-toolkit-bdd-screenplay"][$v].status // "unknown"')
+            echo "JitPack ${TAG} status: ${STATUS} (attempt ${i}/30)"
+            if [ "$STATUS" = "ok" ]; then
+              echo "JitPack build for ${TAG} succeeded: ${LOG_URL}"
+              exit 0
+            fi
+            if [ "$STATUS" = "Error" ]; then
+              echo "::error::JitPack build failed for ${TAG}: ${LOG_URL}"
+              exit 1
+            fi
+            sleep 60
+          done
+          echo "::error::JitPack build for ${TAG} did not finish within 30 minutes: ${LOG_URL}"
+          exit 1
