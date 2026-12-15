@@ -43,3 +43,25 @@ jobs:
           git tag -a "${TAG}" -m "Release ${TAG}"
           git push origin "${TAG}"
           gh release create "${TAG}" --title "${TAG}" --generate-notes
+
+      - name: Trigger JitPack build and wait for result
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          BASE="https://jitpack.io/com/github/iancuandreims-afk/qa-toolkit-bdd-screenplay/${VERSION}"
+          # Request the build (a first request for a version starts it, same as "Get it")
+          curl -sS -o /dev/null "${BASE}/qa-toolkit-bdd-screenplay-${VERSION}.pom" || true
+          for i in $(seq 1 30); do
+            LOG=$(curl -sS "${BASE}/build.log" || true)
+            if echo "$LOG" | grep -q "BUILD SUCCESS"; then
+              echo "JitPack build for ${VERSION} succeeded"
+              exit 0
+            fi
+            if echo "$LOG" | grep -q "BUILD FAILED"; then
+              echo "::warning::JitPack build failed for ${VERSION}"
+              exit 0
+            fi
+            echo "JitPack build for ${VERSION} still running (attempt ${i}/30)"
+            sleep 60
+          done
+          echo "::warning::JitPack build for ${VERSION} did not finish within 30 minutes"
