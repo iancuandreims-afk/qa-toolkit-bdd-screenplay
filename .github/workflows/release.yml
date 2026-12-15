@@ -49,8 +49,6 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           BASE="https://jitpack.io/com/github/iancuandreims-afk/qa-toolkit-bdd-screenplay/${VERSION}"
-          # Request the build (a first request for a version starts it, same as "Get it")
-          curl -sS -o /dev/null "${BASE}/qa-toolkit-bdd-screenplay-${VERSION}.pom" || true
           for i in $(seq 1 30); do
             LOG=$(curl -sS "${BASE}/build.log" || true)
             if echo "$LOG" | grep -q "BUILD SUCCESS"; then
