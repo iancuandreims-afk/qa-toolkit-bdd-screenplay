@@ -69,6 +69,31 @@ Test reports are written to `target/surefire-reports`.
 3. Merging to `master` triggers the `Release` workflow. It reads the version from `pom.xml`, creates the `v<version>` tag, and publishes a GitHub Release. If the tag already exists, it skips.
 4. JitPack builds the library from the tag, so bump `<version>` in `pom.xml` before merging a release.
 
+## Using the toolkit as a dependency
+
+The library is published on [JitPack](https://jitpack.io/#iancuandreims-afk/qa-toolkit-bdd-screenplay). JitPack is not Maven Central, so add its repository to your project's `pom.xml`:
+
+```xml
+<repositories>
+    <repository>
+        <id>jitpack.io</id>
+        <url>https://jitpack.io</url>
+    </repository>
+</repositories>
+```
+
+Then add the dependency, using the release version you need (for example `1.0.3`):
+
+```xml
+<dependency>
+    <groupId>com.github.iancuandreims-afk</groupId>
+    <artifactId>qa-toolkit-bdd-screenplay</artifactId>
+    <version>1.0.3</version>
+</dependency>
+```
+
+The first request for a version makes JitPack build it, which can take a few minutes. If a build is still in progress, Maven reports the artifact as missing; retry later.
+
 ## Writing a new test
 
 Extend `AbstractBaseScreenplayTest` so the actor (`theUser`), the browser, and the local server are set up for you. Then compose the scenario with Given/When/Then:
